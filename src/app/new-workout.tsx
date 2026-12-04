@@ -1,0 +1,55 @@
+import { Stack, useRouter } from 'expo-router';
+import { Pressable, Text } from 'react-native';
+
+import WorkoutForm from '../components/WorkoutForm';
+import { saveWorkout } from '../data/api';
+import { useTheme } from '../hooks/use-theme';
+import {
+    emptyWorkoutForm,
+    toWorkoutData,
+    type WorkoutFormValues,
+} from '../utils/workout-form';
+
+export default function NewWorkoutScreen() {
+  const router = useRouter();
+  const theme = useTheme();
+
+  function close() {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  }
+
+  async function submit(values: WorkoutFormValues) {
+    await saveWorkout(toWorkoutData(values));
+    close();
+  }
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerLeft: () => (
+            <Pressable
+              accessibilityRole="button"
+              onPress={close}
+              hitSlop={8}
+            >
+              <Text style={{ color: theme.primary }}>
+                Cancel
+              </Text>
+            </Pressable>
+          ),
+        }}
+      />
+
+      <WorkoutForm
+        initialValues={emptyWorkoutForm()}
+        submitLabel="Save workout"
+        onSubmit={submit}
+      />
+    </>
+  );
+}

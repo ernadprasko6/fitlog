@@ -7,6 +7,7 @@ export const Colors = {
     border: '#CEDCE2',
     primary: '#086B76',
     onPrimary: '#FFFFFF',
+    danger: '#B42318',
   },
   dark: {
     text: '#F2F7F9',
@@ -16,9 +17,27 @@ export const Colors = {
     border: '#334959',
     primary: '#72D9D5',
     onPrimary: '#10252C',
+    danger: '#FFB4AB',
   },
 } as const;
 
-export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
-export const FontSize = { small: 13, body: 16, title: 20, hero: 28 } as const;
-export const Radius = { sm: 8, md: 12, pill: 999 } as const;
+export const Spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+} as const;
+
+export const FontSize = {
+  small: 13,
+  body: 16,
+  title: 20,
+  hero: 28,
+} as const;
+
+export const Radius = {
+  sm: 8,
+  md: 12,
+  pill: 999,
+} as const;

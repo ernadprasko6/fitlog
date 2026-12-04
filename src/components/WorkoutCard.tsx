@@ -12,17 +12,19 @@ import { FontSize, Radius, Spacing } from '../constants/theme';
 import { useTheme } from '../hooks/use-theme';
 import type { Workout } from '../types';
 
-type WorkoutCardProps = {
+type Props = {
   workout: Workout;
   style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
   onLongPress?: () => void;
 };
 
 export default function WorkoutCard({
   workout,
   style,
+  onPress,
   onLongPress,
-}: WorkoutCardProps) {
+}: Props) {
   const theme = useTheme();
 
   return (
@@ -32,8 +34,8 @@ export default function WorkoutCard({
         `${workout.title}, ${workout.category}, ` +
         `${workout.date}, ${workout.durationMinutes} minutes`
       }
-      accessibilityHint="Long press to delete"
-      onPress={() => console.log('Open workout:', workout.id)}
+      accessibilityHint="Opens the workout. Long press to delete."
+      onPress={onPress}
       onLongPress={onLongPress}
       android_ripple={{ color: theme.border }}
       style={({ pressed }) => [
@@ -49,8 +51,8 @@ export default function WorkoutCard({
       <View>
         <Image
           source={{ uri: workout.photoUrl }}
-          style={[styles.image, { backgroundColor: theme.border }]}
           accessible={false}
+          style={[styles.image, { backgroundColor: theme.border }]}
         />
 
         <View

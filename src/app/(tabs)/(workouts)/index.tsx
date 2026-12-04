@@ -1,32 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import EmptyState from '../components/EmptyState';
-import FilterChip from '../components/FilterChip';
-import WorkoutCard from '../components/WorkoutCard';
-import { FontSize, Radius, Spacing } from '../constants/theme';
-import { fetchWorkouts } from '../data/api';
-import { useTheme } from '../hooks/use-theme';
-import type { Workout } from '../types';
+import EmptyState from '../../../components/EmptyState';
+import FilterChip from '../../../components/FilterChip';
+import WorkoutCard from '../../../components/WorkoutCard';
+import { FontSize, Radius, Spacing } from '../../../constants/theme';
+import { deleteWorkout, fetchWorkouts } from '../../../data/api';
+import { useTheme } from '../../../hooks/use-theme';
+import type { Workout } from '../../../types';
 
 type Status = 'loading' | 'error' | 'ready';
 type Filter = 'All' | Workout['category'];
 type SortOrder = 'Newest' | 'Longest';
 
-const filters: Filter[] = ['All', 'Push', 'Pull', 'Legs', 'Other'];
+const filters: Filter[] = [
+  'All',
+  'Push',
+  'Pull',
+  'Legs',
+  'Other',
+];
+
 const sortOrders: SortOrder[] = ['Newest', 'Longest'];
 
 export default function HomeScreen() {
+  const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -36,28 +45,31 @@ export default function HomeScreen() {
   const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('All');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('Newest');
+  const [sortOrder, setSortOrder] =
+    useState<SortOrder>('Newest');
 
-  useEffect(() => {
-    let ignore = false;
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
 
-    fetchWorkouts()
-      .then((data) => {
-        if (!ignore) {
-          setWorkouts(data);
-          setStatus('ready');
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setStatus('error');
-        }
-      });
+      fetchWorkouts()
+        .then((data) => {
+          if (!ignore) {
+            setWorkouts(data);
+            setStatus('ready');
+          }
+        })
+        .catch(() => {
+          if (!ignore) {
+            setStatus('error');
+          }
+        });
 
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+      return () => {
+        ignore = true;
+      };
+    }, [attempt]),
+  );
 
   function retry() {
     setStatus('loading');
@@ -95,6 +107,8 @@ export default function HomeScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
+            deleteWorkout(workout.id);
+
             setWorkouts((list) =>
               list.filter((item) => item.id !== workout.id),
             );
@@ -105,6 +119,7 @@ export default function HomeScreen() {
   }
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+
   const paddingLeft = Spacing.md + insets.left;
   const paddingRight = Spacing.md + insets.right;
 
@@ -118,7 +133,9 @@ export default function HomeScreen() {
   const visible =
     filter === 'All'
       ? workouts
-      : workouts.filter((workout) => workout.category === filter);
+      : workouts.filter(
+          (workout) => workout.category === filter,
+        );
 
   const sortedWorkouts = [...visible].sort((a, b) =>
     sortOrder === 'Longest'
@@ -132,8 +149,14 @@ export default function HomeScreen() {
   );
 
   const summary = [
-    { label: 'Workouts', value: workouts.length },
-    { label: 'Total minutes', value: totalMinutes },
+    {
+      label: 'Workouts',
+      value: workouts.length,
+    },
+    {
+      label: 'Total minutes',
+      value: totalMinutes,
+    },
   ];
 
   if (status === 'loading') {
@@ -141,15 +164,17 @@ export default function HomeScreen() {
       <View
         style={[
           styles.state,
-          {
-            backgroundColor: theme.background,
-            paddingBottom: insets.bottom,
-          },
+          { backgroundColor: theme.background },
         ]}
       >
-        <ActivityIndicator size="large" color={theme.primary} />
+        <ActivityIndicator
+          size="large"
+          color={theme.primary}
+        />
 
-        <Text style={[styles.bodyText, { color: theme.muted }]}>
+        <Text
+          style={[styles.bodyText, { color: theme.muted }]}
+        >
           Loading workouts…
         </Text>
       </View>
@@ -161,17 +186,18 @@ export default function HomeScreen() {
       <View
         style={[
           styles.state,
-          {
-            backgroundColor: theme.background,
-            paddingBottom: insets.bottom,
-          },
+          { backgroundColor: theme.background },
         ]}
       >
-        <Text style={[styles.errorTitle, { color: theme.text }]}>
+        <Text
+          style={[styles.errorTitle, { color: theme.text }]}
+        >
           Could not load workouts
         </Text>
 
-        <Text style={[styles.bodyText, { color: theme.muted }]}>
+        <Text
+          style={[styles.bodyText, { color: theme.muted }]}
+        >
           Please try again.
         </Text>
 
@@ -185,7 +211,10 @@ export default function HomeScreen() {
           ]}
         >
           <Text
-            style={[styles.retryLabel, { color: theme.onPrimary }]}
+            style={[
+              styles.retryLabel,
+              { color: theme.onPrimary },
+            ]}
           >
             Try again
           </Text>
@@ -197,7 +226,10 @@ export default function HomeScreen() {
   return (
     <FlatList
       key={columns}
-      style={[styles.screen, { backgroundColor: theme.background }]}
+      style={[
+        styles.screen,
+        { backgroundColor: theme.background },
+      ]}
       data={sortedWorkouts}
       extraData={theme}
       numColumns={columns}
@@ -217,6 +249,12 @@ export default function HomeScreen() {
         <WorkoutCard
           workout={item}
           style={{ width: cardWidth }}
+          onPress={() =>
+            router.push({
+              pathname: '/workout/[id]',
+              params: { id: item.id },
+            })
+          }
           onLongPress={() => confirmDelete(item)}
         />
       )}
@@ -225,7 +263,9 @@ export default function HomeScreen() {
       )}
       ListHeaderComponent={
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.text }]}>
+          <Text
+            style={[styles.title, { color: theme.text }]}
+          >
             My Workouts
           </Text>
 
@@ -242,13 +282,19 @@ export default function HomeScreen() {
                 ]}
               >
                 <Text
-                  style={[styles.number, { color: theme.primary }]}
+                  style={[
+                    styles.number,
+                    { color: theme.primary },
+                  ]}
                 >
                   {value}
                 </Text>
 
                 <Text
-                  style={[styles.summaryLabel, { color: theme.muted }]}
+                  style={[
+                    styles.summaryLabel,
+                    { color: theme.muted },
+                  ]}
                 >
                   {label}
                 </Text>
@@ -278,8 +324,10 @@ export default function HomeScreen() {
             ))}
           </View>
 
-          <Text style={[styles.hint, { color: theme.muted }]}>
-            Long press a workout to delete it.
+          <Text
+            style={[styles.hint, { color: theme.muted }]}
+          >
+            Tap to open. Long press to delete.
           </Text>
         </View>
       }
@@ -293,7 +341,7 @@ export default function HomeScreen() {
           }
           message={
             filter === 'All'
-              ? 'Your workouts will appear here.'
+              ? 'Tap Add to record your first workout.'
               : 'Choose another category.'
           }
         />
@@ -374,7 +422,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retryButton: {
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.md,

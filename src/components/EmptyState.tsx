@@ -3,19 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { FontSize, Spacing } from '../constants/theme';
 import { useTheme } from '../hooks/use-theme';
 
-type EmptyStateProps = {
+type Props = {
   title: string;
   message: string;
 };
 
-export default function EmptyState({
-  title,
-  message,
-}: EmptyStateProps) {
+export default function EmptyState({ title, message }: Props) {
   const theme = useTheme();
 
   return (
-    <View style={styles.box}>
+    <View style={styles.container}>
       <Text style={[styles.title, { color: theme.text }]}>
         {title}
       </Text>
@@ -28,12 +25,12 @@ export default function EmptyState({
 }
 
 const styles = StyleSheet.create({
-  box: {
+  container: {
     flex: 1,
+    padding: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
-    padding: Spacing.lg,
   },
   title: {
     fontSize: FontSize.title,

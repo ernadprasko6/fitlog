@@ -1,45 +1,69 @@
 # FitLog
 
-FitLog is a personal workout journal for people who want to keep their gym sessions organised. Users will be able to create, view, edit and delete workouts with exercises, duration, notes and an optional photo.
+FitLog is a personal workout journal built with React Native,
+Expo and TypeScript. Users can record workouts, review their
+training history and view summary statistics.
 
-## Run locally
+## Run
 
 ```bash
 npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go compatible with SDK 58.
+Use Expo Go compatible with SDK 58.
 
 ## Features
 
-- [x] Workout list with five sample workouts
-- [x] Reusable workout cards and details component
-- [ ] Navigation from the list to workout details
-- [ ] Add, edit and delete workouts
-- [ ] Search and category filters
-- [ ] Workout photos from the phone gallery
-- [ ] Supabase sign-in and private workout storage
-- [x] Light and dark themes
+- Light and dark themes.
+- Responsive FlatList with loading, error and empty states.
+- Pull-to-refresh, category filters and sorting.
+- Long-press deletion with confirmation.
+- Dynamic workout details and themed headers.
+- About and not-found screens.
+- Native Workouts and Stats tabs with separate Stacks.
+- Statistics and a link to the longest workout.
+- Create and edit modal screens.
+- Shared controlled form with category chips and optional notes.
+- Validation for titles, dates and positive durations.
+- Decimal comma support.
+- Keyboard focus chaining and keyboard avoidance.
+- Save indicator and duplicate-submit protection.
+- List and details refresh when focused.
+
+## Storage
+
+Changes are stored in memory for the current session.
+Restarting the application restores the original mock data.
+
+## Main routes
+
+| Route | Screen |
+| --- | --- |
+| / | Workouts |
+| /workout/1 | Workout details |
+| /stats | Statistics |
+| /about | About FitLog |
+| /new-workout | Create workout |
+| /edit-workout/1 | Edit workout |
+
+## Form plan
+
+| Field | Input | Keyboard | Validation |
+| --- | --- | --- | --- |
+| Title | Text | Default | Required after trimming |
+| Date | Date text | Default | Real YYYY-MM-DD date, not future |
+| Duration | Number text | Decimal pad | Finite number above zero |
+| Category | Choice chips | None | One category required |
+| Add notes | Switch | None | Optional |
+| Notes | Multiline text | Default | Maximum 2000 characters |
 
 ## Lab 5 screenshots
 
-![FitLog in light mode](docs/home-light.jpg)
+![Light theme](docs/home-light.jpg)
+![Dark theme](docs/home-dark.jpg)
 
-![FitLog in dark mode](docs/home-dark.jpg)
+## Lab 8 screenshots
 
-## Lab 6 – Main List Screen
-
-- Virtualized FlatList with stable workout IDs.
-- Responsive grid: one column below 600, two from 600, three from 900.
-- Scrolling header with workout count and total duration.
-- Loading indicator and error state with retry.
-- Pull-to-refresh while keeping existing workouts visible.
-- Category filters with highlighted accessible chips.
-- Specific empty messages for an empty list or category.
-- Sorting by newest date or longest duration without mutating state.
-- Long-press deletion with confirmation.
-- Accessible workout labels and Android touch feedback.
-
-Data currently comes from a simulated API. Deletions are stored only in
-memory; refreshing or restarting restores the mock workouts.
+![Workouts tab](docs/workouts-tab.jpg)
+![Statistics tab](docs/stats-tab.jpg)

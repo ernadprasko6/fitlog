@@ -5,4 +5,7 @@ export type Workout = {
   date: string;
   durationMinutes: number;
   photoUrl: string;
+  notes?: string;
 };
+
+export type WorkoutData = Omit<Workout, 'id'>;

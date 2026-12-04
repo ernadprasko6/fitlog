@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { FontSize, Radius, Spacing } from '../constants/theme';
 import { useTheme } from '../hooks/use-theme';
 
-type FilterChipProps = {
+type Props = {
   label: string;
   selected: boolean;
   onPress: () => void;
@@ -13,7 +13,7 @@ export default function FilterChip({
   label,
   selected,
   onPress,
-}: FilterChipProps) {
+}: Props) {
   const theme = useTheme();
 
   return (
