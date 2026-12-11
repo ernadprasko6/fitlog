@@ -1,14 +1,14 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,11 +16,10 @@ import EmptyState from '../../../components/EmptyState';
 import FilterChip from '../../../components/FilterChip';
 import WorkoutCard from '../../../components/WorkoutCard';
 import { FontSize, Radius, Spacing } from '../../../constants/theme';
-import { deleteWorkout, fetchWorkouts } from '../../../data/api';
 import { useTheme } from '../../../hooks/use-theme';
+import { useWorkoutsStore } from '../../../store/workouts-store';
 import type { Workout } from '../../../types';
 
-type Status = 'loading' | 'error' | 'ready';
 type Filter = 'All' | Workout['category'];
 type SortOrder = 'Newest' | 'Longest';
 
@@ -40,41 +39,20 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
 
-  const [workouts, setWorkouts] = useState<Workout[]>([]);
-  const [status, setStatus] = useState<Status>('loading');
-  const [attempt, setAttempt] = useState(0);
+  const workouts = useWorkoutsStore((state) => state.workouts);
+  const status = useWorkoutsStore((state) => state.status);
+  const load = useWorkoutsStore((state) => state.load);
+  const refreshWorkouts = useWorkoutsStore(
+    (state) => state.refresh,
+  );
+  const deleteWorkout = useWorkoutsStore(
+    (state) => state.deleteWorkout,
+  );
+
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>('All');
   const [sortOrder, setSortOrder] =
     useState<SortOrder>('Newest');
-
-  useFocusEffect(
-    useCallback(() => {
-      let ignore = false;
-
-      fetchWorkouts()
-        .then((data) => {
-          if (!ignore) {
-            setWorkouts(data);
-            setStatus('ready');
-          }
-        })
-        .catch(() => {
-          if (!ignore) {
-            setStatus('error');
-          }
-        });
-
-      return () => {
-        ignore = true;
-      };
-    }, [attempt]),
-  );
-
-  function retry() {
-    setStatus('loading');
-    setAttempt((previous) => previous + 1);
-  }
 
   async function refresh() {
     if (refreshing) return;
@@ -82,8 +60,7 @@ export default function HomeScreen() {
     setRefreshing(true);
 
     try {
-      const data = await fetchWorkouts();
-      setWorkouts(data);
+      await refreshWorkouts();
     } catch {
       Alert.alert(
         'Refresh failed',
@@ -108,10 +85,6 @@ export default function HomeScreen() {
           style: 'destructive',
           onPress: () => {
             deleteWorkout(workout.id);
-
-            setWorkouts((list) =>
-              list.filter((item) => item.id !== workout.id),
-            );
           },
         },
       ],
@@ -159,7 +132,7 @@ export default function HomeScreen() {
     },
   ];
 
-  if (status === 'loading') {
+  if (status === 'idle' || status === 'loading') {
     return (
       <View
         style={[
@@ -203,7 +176,7 @@ export default function HomeScreen() {
 
         <Pressable
           accessibilityRole="button"
-          onPress={retry}
+          onPress={() => void load()}
           style={({ pressed }) => [
             styles.retryButton,
             { backgroundColor: theme.primary },

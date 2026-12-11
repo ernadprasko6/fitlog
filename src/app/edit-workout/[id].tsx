@@ -1,18 +1,22 @@
 import {
-    Stack,
-    useLocalSearchParams,
-    useRouter,
+  Stack,
+  useLocalSearchParams,
+  useRouter,
 } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import EmptyState from '../../components/EmptyState';
+import StoreStatus from '../../components/StoreStatus';
 import WorkoutForm from '../../components/WorkoutForm';
-import { getWorkout, updateWorkout } from '../../data/api';
 import { useTheme } from '../../hooks/use-theme';
 import {
-    toFormValues,
-    toWorkoutData,
-    type WorkoutFormValues,
+  useWorkout,
+  useWorkoutsStore,
+} from '../../store/workouts-store';
+import {
+  toFormValues,
+  toWorkoutData,
+  type WorkoutFormValues,
 } from '../../utils/workout-form';
 
 export default function EditWorkoutScreen() {
@@ -20,7 +24,11 @@ export default function EditWorkoutScreen() {
   const router = useRouter();
   const theme = useTheme();
 
-  const workout = getWorkout(id);
+  const workout = useWorkout(id);
+  const status = useWorkoutsStore((state) => state.status);
+  const updateWorkout = useWorkoutsStore(
+    (state) => state.updateWorkout,
+  );
 
   function close() {
     if (router.canGoBack()) {
@@ -62,7 +70,9 @@ export default function EditWorkoutScreen() {
         }}
       />
 
-      {workout ? (
+      {status !== 'ready' ? (
+        <StoreStatus />
+      ) : workout ? (
         <WorkoutForm
           key={workout.id}
           initialValues={toFormValues(workout)}

@@ -1,28 +1,44 @@
-import { Link, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { Link } from 'expo-router';
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import EmptyState from '../../../components/EmptyState';
+import StoreStatus from '../../../components/StoreStatus';
 import { FontSize, Radius, Spacing } from '../../../constants/theme';
-import { getWorkouts } from '../../../data/api';
 import { useTheme } from '../../../hooks/use-theme';
+import { useWorkoutsStore } from '../../../store/workouts-store';
 
 export default function StatsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
-  const [workouts, setWorkouts] = useState(getWorkouts);
+  const workouts = useWorkoutsStore((state) => state.workouts);
+  const status = useWorkoutsStore((state) => state.status);
 
-  useFocusEffect(
-    useCallback(() => {
-      setWorkouts(getWorkouts());
-    }, []),
-  );
+  if (status !== 'ready') {
+    return <StoreStatus />;
+  }
+
+  if (workouts.length === 0) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: theme.background,
+        }}
+      >
+        <EmptyState
+          title="No statistics yet"
+          message="Add your first workout in the Workouts tab."
+        />
+      </View>
+    );
+  }
 
   const totalMinutes = workouts.reduce(
     (total, workout) => total + workout.durationMinutes,
@@ -44,9 +60,7 @@ export default function StatsScreen() {
     },
     {
       label: 'Average minutes',
-      value: workouts.length
-        ? (totalMinutes / workouts.length).toFixed(1)
-        : '0',
+      value: (totalMinutes / workouts.length).toFixed(1),
     },
   ];
 
@@ -80,9 +94,7 @@ export default function StatsScreen() {
             {label}
           </Text>
 
-          <Text
-            style={[styles.title, { color: theme.primary }]}
-          >
+          <Text style={[styles.title, { color: theme.primary }]}>
             {value}
           </Text>
         </View>
@@ -117,11 +129,7 @@ export default function StatsScreen() {
             Open workout
           </Link>
         </View>
-      ) : (
-        <Text style={{ color: theme.muted }}>
-          Add a workout to see your statistics.
-        </Text>
-      )}
+      ) : null}
     </ScrollView>
   );
 }

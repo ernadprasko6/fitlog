@@ -1,28 +1,29 @@
 import {
-    Link,
-    Stack,
-    useFocusEffect,
-    useLocalSearchParams,
-    useRouter,
+  Link,
+  Stack,
+  useLocalSearchParams,
+  useRouter,
 } from 'expo-router';
-import { useCallback, useState } from 'react';
 
+import StoreStatus from '../../../../components/StoreStatus';
 import WorkoutDetails from '../../../../components/WorkoutDetails';
-import { getWorkout } from '../../../../data/api';
 import { useTheme } from '../../../../hooks/use-theme';
+import {
+  useWorkout,
+  useWorkoutsStore,
+} from '../../../../store/workouts-store';
 
 export default function WorkoutDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const theme = useTheme();
 
-  const [workout, setWorkout] = useState(() => getWorkout(id));
+  const workout = useWorkout(id);
+  const status = useWorkoutsStore((state) => state.status);
 
-  useFocusEffect(
-    useCallback(() => {
-      setWorkout(getWorkout(id));
-    }, [id]),
-  );
+  if (status !== 'ready') {
+    return <StoreStatus />;
+  }
 
   function close() {
     if (router.canGoBack()) {
