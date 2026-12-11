@@ -29,7 +29,51 @@ Use Expo Go compatible with SDK 58.
 - Decimal comma support.
 - Keyboard focus chaining and keyboard avoidance.
 - Save indicator and duplicate-submit protection.
-- List and details refresh when focused.
+- Global Zustand store shared by the list, details, forms and Stats.
+- Data loads once in the root layout.
+- Immutable create, update and delete actions update every screen.
+- Screens subscribe through selectors instead of reloading on focus.
+
+## State ownership (Lab 10)
+
+| State | Used by | Location |
+| --- | --- | --- |
+| workouts | List, details, edit form, Stats | Global Zustand store |
+| status | List, details, edit form, Stats | Global Zustand store |
+| refreshing | Workouts list | Local useState |
+| filter | Workouts list | Local useState |
+| sortOrder | Workouts list | Local useState |
+| values: title, date, duration, category, hasNotes, notes | WorkoutForm | Local useState |
+| showErrors | WorkoutForm | Local useState |
+| saving | WorkoutForm | Local useState |
+| saveError | WorkoutForm | Local useState |
+| savingRef | WorkoutForm duplicate-submit guard | Local useRef |
+| dateRef, durationRef | WorkoutForm keyboard focus | Local useRef |
+| Light/dark mode | Every screen | Device useColorScheme |
+| Totals, average and longest workout | List and Stats | Derived during render |
+| Validation errors | WorkoutForm | Derived during render |
+
+The old per-screen workout copies, attempt counter and
+useFocusEffect reloads have been removed.
+
+Only the store calls the fake server in src/data/api.ts.
+
+## Selectors
+
+A selector returning a fresh object on every call changes its
+reference each time and can cause an endless render loop.
+StoreStatus wraps its object selector in useShallow.
+Other screens select one value at a time.
+
+## Loading and failures
+
+The root layout calls load, guarded against duplicate loads.
+
+Data screens show loading until the store is ready, including
+direct detail and edit links.
+
+A failed load shows Try again.
+Refresh failures preserve the current workouts.
 
 ## Storage
 
